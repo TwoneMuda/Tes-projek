@@ -32,7 +32,7 @@
               {{-- INFO ARTIKEL --}}
               <div class="d-flex align-items-center text-muted small mb-4 flex-wrap">
                  <p class="text-muted mb-4">
-                    <span class="fw-bold">{{ $news->author->name }}</span> - 
+                    <span class="fw-bold">{{ $news->author->user->name }}</span> - 
                     {{ $news->created_at->format('d F Y') }}
                  </p>
               </div>

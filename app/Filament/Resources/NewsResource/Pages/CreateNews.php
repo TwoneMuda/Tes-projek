@@ -5,6 +5,8 @@ namespace App\Filament\Resources\NewsResource\Pages;
 use App\Filament\Resources\NewsResource;
 use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
+
 
 class CreateNews extends CreateRecord
 {
@@ -21,7 +23,7 @@ class CreateNews extends CreateRecord
         $data['status'] = $this->tempStatus;
         
         // Isi author otomatis
-        $data['author_id'] = auth()->id();
+        $data['author_id'] = auth()->user()->author?->id;
 
         return $data;
     }
@@ -54,5 +56,11 @@ class CreateNews extends CreateRecord
                     $this->create();
                 }),
         ];
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        // Arahkan kembali ke halaman List (Tabel Berita)
+        return $this->getResource()::getUrl('index');
     }
 }

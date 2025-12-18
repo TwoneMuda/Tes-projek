@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use Filament\Forms;
 use App\Models\News;
+use App\Models\Author;
 use Filament\Tables;
 use Filament\Forms\Set;
 use Filament\Forms\Form;
@@ -25,6 +26,25 @@ class NewsResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        
+
+        // Jika bukan admin, batasi hanya berita milik author terkait
+        if (auth()->user()->isAdmin()) {
+            return $query;
+        }
+
+        if (auth()->user()->isRedaktur()) {
+        return $query->where('status', 'review');
+        }
+
+
+        return $query->where('author_id', auth()->user()->author->id);
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -39,8 +59,29 @@ class NewsResource extends Resource
                 // Hanya muncul jika record ada (mode edit) DAN statusnya 'rejected'
                 ->visible(fn ($record) => $record?->status === 'rejected' && $record?->rejection_note)
                 ->columnSpanFull(),
-                Forms\Components\select::make('author_id')
-                    ->relationship('author', 'name')
+                Forms\Components\Select::make('author_id')
+                    ->label('Author')
+                    ->relationship('author', 'username')
+                    ->options(function () {
+                        // Hanya tampilkan authors yang terkait dengan user saat ini, kecuali jika user adalah admin
+                        $user = auth()->user();
+                        if ($user->isAdmin()) {
+                            return Author::pluck('username', 'id');
+                        } elseif ($user->author) {
+                            return [$user->author->id => $user->author->username];
+                        }
+                        return [];
+                    })
+                    ->default(function () {
+                        $user = auth()->user();
+                        return $user->author ? $user->author->id : null;
+                    })
+                    ->disabled(function()
+                    {
+                        $user = auth()->user();
+                        return !$user->isAdmin();
+                    })
+                    ->dehydrated()
                     ->required(),
                 Forms\Components\select::make('category_id')
                     ->relationship('newsCategory', 'title')
@@ -50,7 +91,8 @@ class NewsResource extends Resource
                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state)))
                     ->required()
                     ->maxLength(255),
-                Forms\components\textinput::make('slug')
+                Forms\Components\TextInput::make('slug')
+                    ->unique(ignoreRecord: true)
                     ->readOnly(),
                 Forms\Components\RichEditor::make('content')
                     ->required(),
@@ -64,10 +106,10 @@ class NewsResource extends Resource
     {
         return $table
             ->columns([
-                tables\Columns\TextColumn::make('title')->sortable()->searchable(),
-                tables\Columns\TextColumn::make('author.name')->label('Author')->sortable()->searchable(),
-                tables\Columns\TextColumn::make('newsCategory.title')->label('Category')->sortable()->searchable(),
-                tables\columns\TextColumn::make('status')
+                Tables\Columns\TextColumn::make('title')->sortable()->searchable(),
+                Tables\Columns\TextColumn::make('author.user.name')->label('Author')->sortable()->searchable(),
+                Tables\Columns\TextColumn::make('newsCategory.title')->label('Category')->sortable()->searchable(),
+                Tables\columns\TextColumn::make('status')
                 ->sortable()->badge()
                 ->color(fn (string $state): string => match ($state) {
                     'draft' => 'gray',
@@ -81,7 +123,7 @@ class NewsResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category')->relationship('newsCategory', 'title'),
-                Tables\Filters\SelectFilter::make('author')->relationship('author', 'name'),
+                Tables\Filters\SelectFilter::make('author_id')->relationship('author', 'username'),
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'draft' => 'Draft',
@@ -92,12 +134,13 @@ class NewsResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()->visible(fn () => auth()->user()->isAuthor()),
                 // Tombol Approve
                 Tables\Actions\Action::make('approve')
                     ->label('Approve')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->visible(fn () => auth()->user()->isRedaktur())
                     ->requiresConfirmation()
                     ->action(fn (News $record) => $record->update(['status' => 'published'])),
 
@@ -106,6 +149,7 @@ class NewsResource extends Resource
                     ->label('Reject')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
+                    ->visible(fn () => auth()->user()->isRedaktur())
                     ->requiresConfirmation()
                     ->form([
                 Forms\Components\Textarea::make('rejection_note')
@@ -121,7 +165,7 @@ class NewsResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()->visible(fn () => auth()->user()->isAdmin() || auth()->user()->isAuthor()),
                 ]),
             ]);
     }

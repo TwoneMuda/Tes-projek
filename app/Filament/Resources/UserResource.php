@@ -20,6 +20,7 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
+    
 
     public static function form(Form $form): Form
     {
@@ -41,7 +42,7 @@ class UserResource extends Resource
                     ->required(fn(string $context) => $context === 'create')
                     ->minLength(8)
                     ->dehydrated(fn($state) => filled($state))
-                    ->dehydrateStateUsing(fn($state) => Hash::make($state))
+                    ->helperText('Biarkan kosong jika tidak ingin mengganti password.') 
                     ->maxLength(255),
                 Forms\Components\Select::make('role')
                     ->label('Role')
@@ -52,15 +53,10 @@ class UserResource extends Resource
                         'reader' => 'Reader',
                     ])
                     ->required()
-                    ->default('reader'),
-                Forms\Components\Toggle::make('email_verified_at')
-                    ->label('Email Verified')
-                    ->afterStateHydrated(function ($component, $state) {
-                        $component->state($state !== null);
-                    })
-                    ->dehydrateStateUsing(function ($state) {
-                        return $state ? now() : null;
-                    })
+                    ->default('reader')
+                    ->disabled(fn () => ! auth()->user()->isAdmin()),
+                
+
             ]);
     }
 
@@ -79,18 +75,14 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('role')
                     ->label('Role')
                     ->badge()
-                    ->colors([
+                    ->color(fn (string $state): string => match ($state) {
                         'admin' => 'danger',
                         'redaktur' => 'warning',
-                        'author' => 'primary',
+                        'author' => 'gray',
                         'reader' => 'success',
-                    ])
+                    })
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\IconColumn::make('email_verified_at')
-                    ->label('Verified')
-                    ->boolean()
-                    ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()

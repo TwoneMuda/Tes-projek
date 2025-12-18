@@ -20,6 +20,18 @@ class AuthorResource extends Resource
 {
     protected static ?string $model = Author::class;
 
+
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()->isAdmin();
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()->isAdmin();
+    }
+
     protected static ?string $navigationIcon = 'heroicon-o-users';
 
     public static function form(Form $form): Form

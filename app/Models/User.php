@@ -51,5 +51,25 @@ class User extends Authenticatable
     {
         return $this->hasOne(Author::class);
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isRedaktur(): bool
+    {
+        return $this->role === 'redaktur';
+    }
+
+    public function isAuthor(): bool
+    {
+        return $this->role === 'author';
+    }
+
+    public function isReader(): bool
+    {
+        return $this->role === 'reader';
+    }
     
 }

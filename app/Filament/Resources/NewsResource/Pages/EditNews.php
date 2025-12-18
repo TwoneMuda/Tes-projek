@@ -6,6 +6,7 @@ use App\Filament\Resources\NewsResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
+
 class EditNews extends EditRecord
 {
     protected static string $resource = NewsResource::class;
@@ -63,4 +64,11 @@ class EditNews extends EditRecord
                 }),
         ];
     }
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+
+
+
 }
