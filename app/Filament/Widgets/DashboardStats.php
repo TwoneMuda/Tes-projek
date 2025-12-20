@@ -62,8 +62,8 @@ class DashboardStats extends BaseWidget
         // ==========================================
         // 3. STATISTIK UNTUK AUTHOR
         // ==========================================
-        if ($user->author) {
-            $myAuthorId = $user->author->id;
+        if ($user->role === 'author') {
+            $myAuthorId = $user->id;
 
             return [
                 Stat::make('Berita Saya', News::where('author_id', $myAuthorId)->count())

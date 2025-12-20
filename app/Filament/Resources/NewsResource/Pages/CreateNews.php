@@ -23,7 +23,7 @@ class CreateNews extends CreateRecord
         $data['status'] = $this->tempStatus;
         
         // Isi author otomatis
-        $data['author_id'] = auth()->user()->author?->id;
+        $data['user_id'] = auth()->id();
 
         return $data;
     }

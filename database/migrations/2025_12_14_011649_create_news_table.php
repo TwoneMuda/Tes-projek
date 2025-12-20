@@ -19,6 +19,8 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('category_id')->constrained('news_categories')->onDelete('cascade');
             $table->string('thumbnail');
+            $table->enum('status', ['draft', 'review', 'published', 'rejected'])->default('draft'); 
+            $table->text('rejection_note')->nullable();
             $table->timestamps(); 
         });
     }

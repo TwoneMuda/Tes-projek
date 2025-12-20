@@ -10,10 +10,10 @@ class LandingController extends Controller
     public function index()
     {
 
-        $news = News::with(['author', 'newsCategory']) 
+        $news = News::with(['user', 'newsCategory']) 
             ->where('status', 'published')     
             ->latest()
-            ->paginate(10);
+            ->paginate(9);
 
         return view('pages.landing', compact('news'));
     }

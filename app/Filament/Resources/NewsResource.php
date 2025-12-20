@@ -24,7 +24,7 @@ class NewsResource extends Resource
 {
     protected static ?string $model = News::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-newspaper';
 
     public static function canViewAny(): bool
     {
@@ -34,7 +34,7 @@ class NewsResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
-        
+        $user = auth()->user();
 
         // Jika bukan admin, batasi hanya berita milik author terkait
         if (auth()->user()->isAdmin()) {
@@ -46,7 +46,7 @@ class NewsResource extends Resource
         }
 
 
-        return $query->where('author_id', auth()->user()->author->id);
+        return $query->where('user_id', $user->id);
     }
 
     public static function form(Form $form): Form
@@ -60,34 +60,20 @@ class NewsResource extends Resource
                     ->content(fn ($record) => $record->rejection_note)
                     ->extraAttributes(['class' => 'text-danger-600 font-bold']),
                 ])
-                // Hanya muncul jika record ada (mode edit) DAN statusnya 'rejected'
-                ->visible(fn ($record) => $record?->status === 'rejected' && $record?->rejection_note)
-                ->columnSpanFull(),
-                Forms\Components\Select::make('author_id')
+                    // Hanya muncul jika record ada (mode edit) DAN statusnya 'rejected'
+                    ->visible(fn ($record) => $record?->status === 'rejected' && $record?->rejection_note)
+                    ->columnSpanFull(),
+                Forms\Components\Select::make('user_id')
                     ->label('Author')
-                    ->relationship('author', 'username')
-                    ->options(function () {
-                        // Hanya tampilkan authors yang terkait dengan user saat ini, kecuali jika user adalah admin
-                        $user = auth()->user();
-                        if ($user->isAdmin()) {
-                            return Author::pluck('username', 'id');
-                        } elseif ($user->author) {
-                            return [$user->author->id => $user->author->username];
-                        }
-                        return [];
+                    ->relationship('user', 'name', function ($query) {
+                        return $query->whereIn('role', ['admin', 'author', 'redaktur']);
                     })
-                    ->default(function () {
-                        $user = auth()->user();
-                        return $user->author ? $user->author->id : null;
-                    })
-                    ->disabled(function()
-                    {
-                        $user = auth()->user();
-                        return !$user->isAdmin();
-                    })
-                    ->dehydrated()
+                    ->default(fn () => auth()->id()) 
+                    ->disabled(fn () => !auth()->user()->isAdmin()) 
+                    ->dehydrated() 
                     ->required(),
-                Forms\Components\select::make('category_id')
+                    
+                Forms\Components\Select::make('category_id')
                     ->relationship('newsCategory', 'title')
                     ->required(),
                 Forms\Components\TextInput::make('title')
@@ -98,10 +84,13 @@ class NewsResource extends Resource
                 Forms\Components\TextInput::make('slug')
                     ->unique(ignoreRecord: true)
                     ->readOnly(),
-                Forms\Components\RichEditor::make('content')
-                    ->required(),
                 Forms\Components\FileUpload::make('thumbnail')
                     ->image()
+                    ->directory('news-thumbnails')
+                    ->columnSpanFull()
+                    ->required(),
+                Forms\Components\RichEditor::make('content')
+                    ->columnSpanFull()
                     ->required(),
             ]);
     }
@@ -111,7 +100,7 @@ class NewsResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('title')->sortable()->searchable(),
-                Tables\Columns\TextColumn::make('author.user.name')->label('Author')->sortable()->searchable(),
+                Tables\Columns\TextColumn::make('user.name')->label('Author')->sortable()->searchable(),
                 Tables\Columns\TextColumn::make('newsCategory.title')->label('Category')->sortable()->searchable(),
                 Tables\columns\TextColumn::make('status')
                 ->sortable()->badge()
@@ -127,7 +116,10 @@ class NewsResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category')->relationship('newsCategory', 'title'),
-                Tables\Filters\SelectFilter::make('author_id')->relationship('author', 'username'),
+                Tables\Filters\SelectFilter::make('user_id')
+                ->label('Author')
+                ->relationship('user', 'name', fn(Builder $query) => $query->whereIn('role', ['admin', 'author', 'redaktur'])),
+
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'draft' => 'Draft',
@@ -138,13 +130,14 @@ class NewsResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make()->visible(fn () => auth()->user()->isAuthor()),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn ($record) => auth()->user()->isAdmin() || (auth()->user()->isAuthor() && $record->user_id === auth()->id())),
                 // Tombol Approve
                 Tables\Actions\Action::make('approve')
                     ->label('Approve')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
-                    ->visible(fn () => auth()->user()->isRedaktur())
+                    ->visible(fn (News $record) => auth()->user()->isRedaktur())
                     ->requiresConfirmation()
                     ->action(fn (News $record) => $record->update(['status' => 'published'])),
 

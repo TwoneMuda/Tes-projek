@@ -48,11 +48,6 @@ class User extends Authenticatable
         ];
     }
 
-    Public function author()
-    {
-        return $this->hasOne(Author::class);
-    }
-
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -71,6 +66,11 @@ class User extends Authenticatable
     public function isReader(): bool
     {
         return $this->role === 'reader';
+    }
+
+    public function news()
+    {
+        return $this->hasMany(News::class, 'user_id');
     }
     
 }

@@ -42,7 +42,7 @@
                     <div class="card-footer bg-light">
                         <small class="text-muted">
                             {{-- PENULIS & TANGGAL --}}
-                            {{ $item->author->user->name }} - {{ $item->created_at->format('d M Y') }}
+                            {{ $item->user->name }} - {{ $item->created_at->format('d M Y') }}
                         </small>
                     </div>
                 </div>

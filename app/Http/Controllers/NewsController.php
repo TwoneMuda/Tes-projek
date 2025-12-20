@@ -28,7 +28,7 @@ class NewsController extends Controller
 
     public function show($slug)
     {
-        $news = News::with(['author', 'newsCategory'])
+        $news = News::with(['user', 'newsCategory'])
             ->where('slug', $slug)
             ->where('status', 'published')
             ->firstOrFail();

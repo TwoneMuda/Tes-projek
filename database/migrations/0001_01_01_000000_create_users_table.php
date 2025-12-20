@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
+            $table->string('avatar')->nullable();
+            $table->enum('role', ['admin','redaktur', 'author', 'reader'])->default('reader');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

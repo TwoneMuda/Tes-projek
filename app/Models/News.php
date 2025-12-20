@@ -10,16 +10,16 @@ class News extends Model
         'title',
         'slug',
         'content',
-        'author_id',
+        'user_id',
         'category_id',
         'created_at',
         'thumbnail',
         'status',
         'rejection_note',
     ];
-    public function author()
+    public function user()
     {
-        return $this->belongsTo(Author::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
     public function newsCategory()
     {
