@@ -4,7 +4,7 @@
 
 @section('content')
   <!-- Daftar Berita Kategori -->
-  <div id="halamanKategori" class="flex-grow-1 container mt-5 pt-5">
+  <div id="halamanKategori" class="flex-grow-1 container mt-5 pt-5 pb-5">
       <h2 class="category-title mb-4">{{ $category->title }}</h2>
       
       <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="daftarBeritaKategori">
@@ -42,7 +42,7 @@
                     <div class="card-footer bg-light">
                         <small class="text-muted">
                             {{-- PENULIS & TANGGAL --}}
-                            {{ $item->author->name }} - {{ $item->created_at->format('d M Y') }}
+                            {{ $item->user->name }} - {{ $item->created_at->format('d M Y') }}
                         </small>
                     </div>
                 </div>
