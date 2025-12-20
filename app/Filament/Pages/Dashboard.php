@@ -10,9 +10,17 @@ class Dashboard extends BaseDashboard
     // 1. Logika: Sembunyikan menu Dashboard jika Reader
     public static function shouldRegisterNavigation(): bool
     {
-        $user = auth()->user();
-        return $user && $user->role !== 'reader';
+        return auth()->user()->role !== 'reader';
     }
+
+    public function mount()
+    {
+        $user = auth()->user();
+        if ($user->role === 'reader') {
+            return redirect()->to('/dashboard/users/' . $user->id . '/edit');
+        }
+    }
+
 
     // 2. Logika: Tampilkan Widget Statistik
     public function getWidgets(): array
