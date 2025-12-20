@@ -26,6 +26,10 @@ class NewsResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()->role !== 'reader';
+    }    
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();

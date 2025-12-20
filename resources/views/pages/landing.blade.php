@@ -4,7 +4,7 @@
 
 @section('content')
   <!-- Daftar Berita -->
-  <div id="halamanUtama" class="flex-grow-1 container mt-5 pt-5">
+  <div id="halamanUtama" class="flex-grow-1 container mt-5 pt-5 pb-5">
       <h2 class="category-title mb-4">Berita Terbaru</h2>
       
       <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="daftarBerita">

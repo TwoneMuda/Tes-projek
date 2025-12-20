@@ -10,6 +10,7 @@ use Filament\Tables\Table;
 use Table\action\ViewAction;
 use Filament\Resources\Resource;
 use Illuminate\Support\Facades\Hash;
+use Filament\Tables\Columns\ImageColumn;
 use Illuminate\Database\Eloquent\Builder;
 use App\Filament\Resources\UserResource\Pages;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -55,7 +56,13 @@ class UserResource extends Resource
                     ->required()
                     ->default('reader')
                     ->disabled(fn () => ! auth()->user()->isAdmin()),
-                
+                Forms\Components\FileUpload::make('avatar')
+                    ->label('Foto Profil')
+                    ->image() 
+                    ->avatar() 
+                    ->imageEditor() 
+                    ->directory('avatars')  
+                    ->columnSpanFull(),
 
             ]);
     }
@@ -64,6 +71,10 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('avatar')
+                    ->label('Foto')
+                    ->circular() // Bulat
+                    ->defaultImageUrl(url('/images/default-avatar.png')),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Name')
                     ->searchable()
@@ -97,7 +108,12 @@ class UserResource extends Resource
                     ->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('role')->options([
+                    'admin' => 'Admin',
+                    'redaktur' => 'Redaktur',
+                    'author' => 'Author',
+                    'reader' => 'Reader',
+                ]),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
