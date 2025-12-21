@@ -67,11 +67,8 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ],
-        "vercel": [
-            "mkdir -p /vercel/output/static",
-            "cp -r public/build /vercel/output/static/"
         ]
+
     },
     "extra": {
         "laravel": {
