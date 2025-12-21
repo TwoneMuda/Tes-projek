@@ -1,7 +1,7 @@
 {
     "version": 2,
     "functions": {
-        "api/*.php": {
+        "api/index.php": {
             "runtime": "vercel-php@0.7.4"
         }
     },
@@ -12,18 +12,7 @@
         },
         {
             "src": "/(.*)",
-            "dest": "/api/lambda.php"
+            "dest": "/api/index.php"
         }
-    ],
-    "includeFiles": [
-        "public/**",
-        "config/**",
-        "app/**",
-        "resources/**",
-        "routes/**",
-        "vendor/**",
-        "bootstrap/**",
-        "database/**",
-        ".env"
     ]
 }
