@@ -8,7 +8,7 @@
     },
 
     "rewrites": [
-        {"source": "/(*)", "destination": "/api/lambda.php"}
+        {"source": "/(.*)", "destination": "/api/lambda.php"}
     ],
 
     "buildCommand": "echo skp..."
