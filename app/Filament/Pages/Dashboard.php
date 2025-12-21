@@ -7,6 +7,7 @@ use App\Filament\Widgets\DashboardStats; // Jangan lupa import widget statistik 
 
 class Dashboard extends BaseDashboard
 {
+
     // 1. Logika: Sembunyikan menu Dashboard jika Reader
     public static function shouldRegisterNavigation(): bool
     {

@@ -66,16 +66,16 @@ class DashboardStats extends BaseWidget
             $myAuthorId = $user->id;
 
             return [
-                Stat::make('Berita Saya', News::where('author_id', $myAuthorId)->count())
+                Stat::make('Berita Saya', News::where('user_id', $myAuthorId)->count())
                     ->description('Total tulisan Anda')
                     ->color('primary'),
 
-                Stat::make('Tayang', News::where('author_id', $myAuthorId)->where('status', 'published')->count())
+                Stat::make('Tayang', News::where('user_id', $myAuthorId)->where('status', 'published')->count())
                     ->description('Berita yang sudah publik')
                     ->descriptionIcon('heroicon-m-check-circle')
                     ->color('success'),
 
-                Stat::make('Ditolak', News::where('author_id', $myAuthorId)->where('status', 'rejected')->count())
+                Stat::make('Ditolak', News::where('user_id', $myAuthorId)->where('status', 'rejected')->count())
                     ->description('Perlu revisi segera')
                     ->descriptionIcon('heroicon-m-x-circle')
                     ->color('danger'),
